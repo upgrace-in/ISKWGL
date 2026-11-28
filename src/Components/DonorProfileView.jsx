@@ -707,7 +707,7 @@ export default function DonorProfileView({ phone: propPhone , onClose}) {
                                                     </>
                                                 ) : (
                                                     <>
-                                                        <td className="p-4 text-gray-600">{new Date(record.donationDate).toLocaleDateString()}</td>
+                                                        <td className="p-4 text-gray-600">{new Date(record.donationDate).toLocaleDateString('en-GB')}</td>
                                                         <td className="p-4 text-gray-700 text-xs">{record.name}</td>
                                                         <td className="p-4 text-gray-500 font-mono text-xs">{record.orderId}</td>
                                                         <td className="p-4 text-gray-900 font-medium">{record.seva || "-"}</td>

@@ -98,7 +98,7 @@ export default function TransactionsView({ role }) {
     const downloadCSV = () => {
         const headers = ["Order ID", "Name", "Phone", "Amount", "Seva Name", "Source", "Address", "Message Sent", "Date"];
         const rows = data.map(row => 
-            `"${row.orderId}","${row.name}","${row.phone}","${row.amount}","${row.seva || ""}","${row.source || 'N/A'}","${row.address.addressLine1+ ", "+row.address.addressLine2+ ", "+row.address.city+ ", "+row.address.district+ ", "+row.address.state+ " ("+row.address.pinCode + ")" || 'N/A'}","${row.messageSent ? 'Yes' : 'No'}","${new Date(row.donationDate).toLocaleDateString()}"`
+            `"${row.orderId}","${row.name}","${row.phone}","${row.amount}","${row.seva || ""}","${row.source || 'N/A'}","${row.address.addressLine1+ ", "+row.address.addressLine2+ ", "+row.address.city+ ", "+row.address.district+ ", "+row.address.state+ " ("+row.address.pinCode + ")" || 'N/A'}","${row.messageSent ? 'Yes' : 'No'}","${new Date(row.donationDate).toLocaleDateString('en-GB')}"`
         );
         const csvContent = [headers.join(","), ...rows].join("\n");
         
@@ -912,7 +912,7 @@ export default function TransactionsView({ role }) {
                                                 )}
                                             </td>
                                         )}
-                                        <td className="p-4 text-gray-500">{new Date(record.donationDate).toLocaleDateString()}</td>
+                                        <td className="p-4 text-gray-500">{new Date(record.donationDate).toLocaleDateString('en-GB')}</td>
                                         {isAdmin && (
                                             <td className="p-4 text-center">
                                                 <div className="relative inline-block">
