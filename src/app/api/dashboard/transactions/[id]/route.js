@@ -3,7 +3,7 @@ import dbConnect from '@/app/lib/dbConnect';
 import TotalDonations from '@/models/TotalDonations';
 
 export async function DELETE(request, { params }) {
-    const { id } = params; // This is the orderId
+    const { id } = await params; // This is the orderId
 
     if (!id) {
         return NextResponse.json({ success: false, message: 'Order ID is required' }, { status: 400 });
@@ -27,7 +27,7 @@ export async function DELETE(request, { params }) {
 export async function PUT(request, { params }) {
     try {
         await dbConnect();
-        const { id } = params;
+        const { id } = await params;
         const body = await request.json();
         const { name, orderId, donationDate, seva, amount, source } = body;
 
