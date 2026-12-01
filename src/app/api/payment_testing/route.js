@@ -78,20 +78,42 @@ export const POST = withApiLogging(async function (req) {
             "txnDate": currentFormatted,
         }
 
+        const paydata1 = {
+            "aggregatorID": "100000000478571",
+            "amount": amount.toString(),
+            "currencyCode": "356",
+            "emailID": email,
+            "merchantId": "100000000478572",
+            "merchantRefNo": orderId,
+            "requestType": "UPIQR",
+        }
+
         const msg = "addlParam1addlParam2aggregatorIDamountcurrencyCodecustomerEmailIDcustomerMobileNocustomerNamemerchantIdmerchantTxnNopayTypereturnURLtransactionTypetxnDate"
+        const msg1 = "aggregatorIDamountcurrencyCodeemailIDmerchantIdmerchantRefNorequestType"
 
         const stringvalue = orderId + "111" + "100000000478571" + amount.toString() + "356"+email+phone+name+"100000000478572" + paydata.merchantTxnNo + "0https://www.iskconwarangal.in/api/icici_return_urlSALE" + paydata.txnDate
+        const stringvalue1 = "100000000478571" + amount.toString() + "356" + email + "100000000478572" + orderId + "UPIQR"
 
         const hashvalue = hmacDigest(stringvalue, '6ab59c07-fa70-4a8a-ba8d-c8bd6943d113');
+        const hashvalue1 = hmacDigest(stringvalue1, '6ab59c07-fa70-4a8a-ba8d-c8bd6943d113');
         console.log("Hash Value:", hashvalue);
-        
+        console.log("Hash Value 1:", hashvalue1);
 
         paydata["secureHash"] = hashvalue
+        paydata1["secureHash"] = hashvalue1
 
         const url = "https://pgpay.icicibank.com/pg/api/v2/initiateSale"
+        const url1 = "https://pgpayuat.icicibank.com/tsp/pg/api/generateQR"
         const headers = {
             'Content-Type': 'application/json'
         }
+
+        const response1 = await fetch(url1, {
+            method: 'POST',
+            headers: headers,
+            body: JSON.stringify(paydata1)
+        })
+        const data1 = await response1.json();
 
         const response = await fetch(url, {
             method: 'POST',
@@ -101,7 +123,8 @@ export const POST = withApiLogging(async function (req) {
         const data = await response.json();
         console.log("\n--- 4. RESPONSE FROM ICICI BANK ---");
         console.log("Status Code:", response.status);
-        console.log(data);
+        console.log("Current Data:", data);
+        console.log("Data 1:", data1);
 
         // adding orderId for returning
         const Updated_data = {
