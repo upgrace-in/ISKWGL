@@ -103,7 +103,7 @@ export const POST = withApiLogging(async function (req) {
         paydata1["secureHash"] = hashvalue1
 
         const url = "https://pgpay.icicibank.com/pg/api/v2/initiateSale"
-        const url1 = "https://pgpayuat.icicibank.com/tsp/pg/api/generateQR"
+        const url1 = "https://pgpay.icicibank.com/pg/api/generateQR"
         const headers = {
             'Content-Type': 'application/json'
         }
