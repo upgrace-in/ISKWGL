@@ -103,7 +103,7 @@ export const POST = withApiLogging(async function (req) {
         paydata1["secureHash"] = hashvalue1
 
         const url = "https://pgpay.icicibank.com/pg/api/v2/initiateSale"
-        const url1 = "https://pgpay.icicibank.com/pg/api/generateQR"
+        const url1 = "https://pgpay.icici.bank.in/pg/api/generateQR"
         const headers = {
             'Content-Type': 'application/json'
         }
@@ -132,8 +132,13 @@ export const POST = withApiLogging(async function (req) {
             orderId: orderId
         }
 
+        const Updated_data1 = {
+            ...data1,
+            orderId: orderId
+        }
+
         // 4. Send the bank's response back to your frontend
-        return NextResponse.json(Updated_data, { status: response.status });
+        return NextResponse.json(Updated_data1, { status: response1.status });
         
         // Attempt to parse and print the response as JSON
         // console.log("Response : ", response);
