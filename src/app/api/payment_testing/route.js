@@ -79,11 +79,11 @@ export const POST = withApiLogging(async function (req) {
         }
 
         const paydata1 = {
-            "aggregatorID": "A100000000007164",
+            "aggregatorID": "100000000478571",
             "amount": amount.toString(),
             "currencyCode": "356",
             "emailID": email,
-            "merchantId": "100000000007164",
+            "merchantId": "100000000478572",
             "merchantRefNo": orderId,
             "requestType": "UPIQR",
         }
@@ -103,17 +103,10 @@ export const POST = withApiLogging(async function (req) {
         paydata1["secureHash"] = hashvalue1
 
         const url = "https://pgpay.icicibank.com/pg/api/v2/initiateSale"
-        const url1 = "https://pgpayuat.icicibank.com/tsp/pg/api/generateQR"
+        const url1 = "https://pgpay.icici.bank.in/pg/api/generateQR"
         const headers = {
             'Content-Type': 'application/json'
         }
-
-        // const response1 = await fetch(url1, {
-        //     method: 'POST',
-        //     headers: headers,
-        //     body: JSON.stringify(paydata1)
-        // })
-        // const data1 = await response1.json();
 
         const response = await fetch(url, {
             method: 'POST',
@@ -121,10 +114,23 @@ export const POST = withApiLogging(async function (req) {
             body: JSON.stringify(paydata)
         })
         const data = await response.json();
+
+        const formData = new FormData();
+
+        Object.entries(paydata1).forEach(([key, value]) => {
+            formData.append(key, value);
+        });
+
+        const response1 = await fetch(url1, {
+            method: 'POST',
+            body: formData
+        })
+        const data1 = await response1.json();
+        
         console.log("\n--- 4. RESPONSE FROM ICICI BANK ---");
         console.log("Status Code:", response.status);
         console.log("Current Data:", data);
-        // console.log("Data 1:", data1);
+        console.log("Data 1:", data1);
 
         // adding orderId for returning
         const Updated_data = {
