@@ -24,19 +24,28 @@ export const POST = withApiLogging(async function (req) {
     let {amount} = await req.json();
     const orderId = await generateUniqueOrderId();
 
+    function generateRandomDigits(length = 16) {
+        let result = (Math.floor(Math.random() * 9) + 1).toString(); // Ensure non-zero start
+        while (result.length < length) {
+            const randomByte = crypto.randomBytes(1)[0] % 10;
+            result += randomByte.toString();
+        }
+        return result;
+    }
+
     const paydata = {
         "aggregatorID": "100000000478571",
         "amount": amount.toString(),
         "currencyCode": "356",
         "emailID": "abc@gmail.com",
         "merchantId": "100000000478572",
-        "merchantRefNo": orderId,
+        "merchantRefNo": generateRandomDigits(16),
         "requestType": "UPIQR",
     }
 
     const msg = "aggregatorIDamountcurrencyCodeemailIDmerchantIdmerchantRefNorequestType"
 
-    const stringvalue = "100000000478571" + amount.toString() + "356" + "abc@gmail.com" + "100000000478572" + orderId + "UPIQR"
+    const stringvalue = "100000000478571" + amount.toString() + "356" + "abc@gmail.com" + "100000000478572" + paydata.merchantRefNo + "UPIQR"
 
     const hashvalue = hmacDigest(stringvalue, '6ab59c07-fa70-4a8a-ba8d-c8bd6943d113');
 
