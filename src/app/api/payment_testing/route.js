@@ -95,7 +95,7 @@ export const POST = withApiLogging(async function (req) {
         const stringvalue1 = "100000000478571" + amount.toString() + "356" + email + "100000000478572" + orderId + "UPIQR"
 
         const hashvalue = hmacDigest(stringvalue, '6ab59c07-fa70-4a8a-ba8d-c8bd6943d113');
-        const hashvalue1 = hmacDigest(stringvalue1, 'db06cca0-838b-4e01-8b20-6ac446ffb6bd');
+        const hashvalue1 = hmacDigest(stringvalue1, '6ab59c07-fa70-4a8a-ba8d-c8bd6943d113');
         console.log("Hash Value:", hashvalue);
         console.log("Hash Value 1:", hashvalue1);
 
@@ -126,7 +126,7 @@ export const POST = withApiLogging(async function (req) {
             body: formData
         })
         const data1 = await response1.json();
-        
+
         console.log("\n--- 4. RESPONSE FROM ICICI BANK ---");
         console.log("Status Code:", response.status);
         console.log("Current Data:", data);
