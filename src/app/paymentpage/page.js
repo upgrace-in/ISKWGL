@@ -10,7 +10,6 @@ import Foooter from "../../Components/footter"
 import Floating from "@/Components/Floating";
 import statesDistrictsDB from '../../Components/states_districts_db.json';
 import axios from 'axios';
-import { QRCodeSVG } from "qrcode.react";
 
 
 export default function DonationCheckoutTest() {
@@ -33,17 +32,6 @@ export default function DonationCheckoutTest() {
     const [status, setStatus] = useState({})
     const [error, setError] = useState("");
     const [memoryStatus, setMemoryStatus] = useState(false)
-
-    const [upiUrl, setUpiUrl] = useState("");
-    const [upiLoading, setUpiLoading] = useState(false);
-    const [upiError, setUpiError] = useState("");
-    const [orderId, setOrderId] = useState("");
-
-    const [showQRModal, setShowQRModal] = useState(false);
-    const [qrExpiry, setQrExpiry] = useState(null);
-    const [remainingSeconds, setRemainingSeconds] = useState(0);
-    const [qrLoading, setQrLoading] = useState(false);
-    const [qrError, setQrError] = useState("");
 
     const handleChange = (e) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -112,47 +100,6 @@ export default function DonationCheckoutTest() {
             setDistrictOptions([]);
         }
     }, [formData.state]);
-
-    useEffect(() => {
-        if (!donationData?.amount) return;
-
-        const preparePayment = async () => {
-            try {
-                setUpiLoading(true);
-                setUpiError("");
-
-                const response = await fetch("/api/prepare-upi", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        amount: donationData.amount
-                    })
-                });
-
-                const result = await response.json();
-
-                if (!response.ok || !result.success) {
-                    throw new Error(
-                        result.message || "Unable to prepare UPI payment"
-                    );
-                }
-
-                setUpiUrl(result.respBody.upiQR);
-                setOrderId(result.respBody.merchantRefNo); // Store the orderId for later use
-
-            } catch (error) {
-                console.error("UPI preparation error:", error);
-                setUpiError(error.message);
-            } finally {
-                setUpiLoading(false);
-            }
-        };
-
-        preparePayment();
-
-    }, [donationData?.amount]);
 
     const triggerPincodeLookup = async (pin) => {
         if (pin.length !== 6) return;
@@ -238,51 +185,6 @@ export default function DonationCheckoutTest() {
         window.location.reload(); // Refreshes the page automatically
     };
 
-    const formatTime = (seconds) => {
-        const minutes = Math.floor(seconds / 60);
-        const secs = seconds % 60;
-
-        return `${String(minutes).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-    };
-
-    useEffect(() => {
-        if (!showQRModal || !qrExpiry) return;
-
-        const updateTimer = () => {
-            const remaining = Math.max(
-                0,
-                Math.ceil((qrExpiry - Date.now()) / 1000)
-            );
-
-            setRemainingSeconds(remaining);
-        };
-
-        updateTimer();
-
-        const timer = setInterval(updateTimer, 1000);
-
-        return () => clearInterval(timer);
-    }, [showQRModal, qrExpiry]);
-
-    const handleDesktopUPI = async (data, upiUrl) => {
-        setShowQRModal(true);
-        setQrLoading(true);
-        setQrError("");
-
-        try {
-            setQrAmount(Number(data.amount));
-
-            // Five-minute application countdown
-            setQrExpiry(Date.now() + 5 * 60 * 1000);
-
-        } catch (error) {
-            console.error("UPI QR Error:", error);
-            setQrError("Unable to generate QR code. Please try again.");
-        } finally {
-            setQrLoading(false);
-        }
-    };
-
     const handleSubmit = async (e) => {
         e.preventDefault()
         setIsLoading(true);
@@ -321,14 +223,12 @@ export default function DonationCheckoutTest() {
             seva: donationData.seva,
             memoryOfSomeoneName: formData.memoryOfSomeoneName,
             fulladdress: address_split,
-            orderId: orderId // Include the orderId generated earlier
+            orderId: ''
         };
         console.log("Passing this to the final function:", submissionData);
         Object.entries(submissionData).forEach(([property, value]) => {
             finalData[property] = value;
         });
-
-        const paymentMethod = e.nativeEvent.submitter?.value;
 
         try {
             if (finalData['phone'].length !== 10) {
@@ -349,53 +249,68 @@ export default function DonationCheckoutTest() {
             let intern = setInterval(() => {
                 increaseDots()
             }, 500)
-
-            finalData['orderId'] = orderId; // Ensure the orderId is included in the final data
-
-            fetch('/api/createDonation/', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(finalData),
-                keepalive: true // Crucial: allows request to complete even after page unloads
-            });
-
-            if(paymentMethod === "upi") {
-                const isMobile = window.matchMedia("(max-width: 768px)").matches;
-                if (upiUrl) {
-                    if (isMobile) {
-                        // PATH 1: Mobile - Launch UPI app chooser
-                        window.location.href = upiUrl; 
-                    } else {
-                        // PATH 2: Desktop - Generate and display QR
-                        await handleDesktopUPI(finalData, upiUrl);
-                    }
-                }
-            }
-
-            if (paymentMethod === "cards"){
-                const response = await fetch('/api/payment_testing', {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json',
-                    },
-                    body: JSON.stringify(finalData) // Send the data to your server
-                });
-                const data = await response.json();
-                if (response.ok) {
-                    console.log("Success! Bank says:", data);
-
-                    const tranCtx = data.tranCtx || "abcd"; 
+            // save the data with an orderID
+            // let donationRes;
+            // Step 1: Create donation order in database
+            // try {
+            //     donationRes = await axios.post('/api/createDonation/', submissionData);
+            // } catch (err) {
+            //     // Check if server responded with status code 500
+            //     if (err.response && err.response.status === 500) {
+            //         showErrorPopup("Some technical issue was faced, please refresh and try again.");
+            //     }else {
+            //         showErrorPopup(err.response?.data?.error || "Failed to create donation record. Please try again.");
+            //     }
                 
-                    // 2. Construct the redirect URL
-                    const redirectUrl = `https://pgpay.icici.bank.in/pg/api/v2/authRedirect?tranCtx=${tranCtx}`;
+            //     setIsSubmitting(false);
+            //     return; // Stop further execution
+            // }
+            // const orderId = donationRes?.data?.orderId;
+            // if (!orderId) {
+            //     showErrorPopup("Some technical issue was faced, please refresh and try again.");
+            //     setIsSubmitting(false);
+            //     return;
+            // }
+            // console.log("Donation data saved with orderId:", orderId);
+            // finalData.orderId = orderId;
+            const response = await fetch('/api/payment_testing', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(finalData) // Send the data to your server
+            });
+            const data1 = await response.json();
 
-                    window.location.href = redirectUrl; // Redirect to the ICICI payment page
-                }
-                else{
-                    // console.error("Payment failed to initiate:", data1);
-                    setStatus({ message: "Payment initialization failed", disabled: false });
-                }
+            if (response.ok) {
+                console.log("Success! Bank says:", data1);
 
+                const myOrderId = data1.orderId; 
+                console.log("Retrieved orderId from response:", myOrderId);
+                finalData.orderId = myOrderId;
+
+                fetch('/api/createDonation/', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(finalData),
+                    keepalive: true // Crucial: allows request to complete even after page unloads
+                });
+                
+                // 1. Extract the transaction context/token from the bank's response.
+                // NOTE: Check your terminal logs to see exactly what ICICI calls this field! 
+                // It might be data.tranCtx, data.token, data.transactionId, etc.
+                const tranCtx = data1.tranCtx || "abcd"; 
+                
+                // 2. Construct the redirect URL
+                const redirectUrl = `https://pgpay.icici.bank.in/pg/api/v2/authRedirect?tranCtx=${tranCtx}`;
+
+                // 3. Redirect the user to the ICICI payment page!
+                // Using window.location.href physically navigates the browser away from your site to the bank
+                window.location.href = redirectUrl;
+                
+            } else {
+                console.error("Payment failed to initiate:", data1);
+                setStatus({ message: "Payment initialization failed", disabled: false });
             }
 
         } catch (e) {
@@ -628,7 +543,7 @@ export default function DonationCheckoutTest() {
                         </div>
 
                         {/* Submit Button */}
-                        {/* <button type="submit" className="final-donate-btn" disabled={isLoading}>
+                        <button type="submit" className="final-donate-btn" disabled={isLoading}>
                             {isLoading ? (
                                 <div className="dot-spinner">
                                     <div className="dot dot-1"></div>
@@ -638,44 +553,7 @@ export default function DonationCheckoutTest() {
                             ) : (
                                 "COMPLETE DONATION & GET 80G RECEIPT"
                             )}
-                        </button> */}
-
-                        {/* Payment Options */}
-                        <div className="payment-options">
-
-                            {/* Option 1: UPI */}
-                            <button
-                                type="submit"
-                                name="paymentMethod"
-                                value="upi"
-                                className="payment-option-btn upi-option"
-                                disabled={isLoading}
-                            >
-                                {/* <span className="payment-option-title">Pay using UPI</span> */}
-                                <span className="payment-option-title">
-                                    <span className="mobile-payment-text">
-                                        Pay Using PhonePe / GPay / Paytm
-                                    </span>
-                                    <span className="desktop-payment-text">
-                                        Generate QR Code
-                                    </span>
-                                </span>
-                            </button>
-
-                            {/* Option 2: Cards / Net Banking */}
-                            <button
-                                type="submit"
-                                name="paymentMethod"
-                                value="cards"
-                                className="payment-option-btn card-option"
-                                disabled={isLoading}
-                            >
-                                <span className="payment-option-title">
-                                    Pay Using Cards / Net Banking
-                                </span>
-                            </button>
-
-                        </div>
+                        </button>
 
                         <p><b>Note:</b> If you face any issues while making the donation, please contact on <a href="https://wa.me/919121630614" target="_blank" style={{color:"blue"}}>+919121630614</a></p>
                     </form>
@@ -691,91 +569,6 @@ export default function DonationCheckoutTest() {
                         <button style={modalStyles.button} onClick={closePopup}>
                             OK
                         </button>
-                    </div>
-                </div>
-            )}
-
-            {showQRModal && (
-                <div className="qr-modal-overlay">
-                    <div className="qr-modal">
-
-                        <button
-                            className="qr-close-btn"
-                            onClick={() => setShowQRModal(false)}
-                        >
-                            ×
-                        </button>
-
-                        <h2>Complete Your Donation</h2>
-
-                        <p className="qr-subtitle">
-                            Scan this QR code using any UPI app
-                        </p>
-
-                        {qrLoading ? (
-                            <div className="qr-loading">
-                                <div className="dot-spinner">
-                                    <div className="dot dot-1"></div>
-                                    <div className="dot dot-2"></div>
-                                    <div className="dot dot-3"></div>
-                                </div>
-                                <p>Generating your secure QR code...</p>
-                            </div>
-                        ) : qrError ? (
-                            <div className="qr-error">
-                                <p>{qrError}</p>
-                                <button onClick={() => setShowQRModal(false)}>
-                                    Close
-                                </button>
-                            </div>
-                        ) : upiUrl ? (
-                            <>
-                                <div className="qr-code-container">
-                                    <QRCodeSVG
-                                        value={upiUrl}
-                                        size={220}
-                                        level="H"
-                                        includeMargin={true}
-                                    />
-                                </div>
-
-                                <div className="qr-amount">
-                                    ₹{qrAmount.toLocaleString("en-IN")}
-                                </div>
-
-                                <p className="qr-amount-label">
-                                    Donation Amount
-                                </p>
-
-                                <div className="qr-timer">
-                                    <span>Time remaining</span>
-
-                                    <strong>
-                                        {formatTime(remainingSeconds)}
-                                    </strong>
-                                </div>
-
-                                {remainingSeconds === 0 ? (
-                                    <p className="qr-expired">
-                                        QR payment session expired.
-                                        Please generate a new QR code.
-                                    </p>
-                                ) : (
-                                    <p className="qr-instruction">
-                                        Open your UPI app and scan the QR code
-                                        to complete your donation.
-                                    </p>
-                                )}
-                            </>
-                        ) : null}
-
-                        <button
-                            className="qr-cancel-btn"
-                            onClick={() => setShowQRModal(false)}
-                        >
-                            Close
-                        </button>
-
                     </div>
                 </div>
             )}
