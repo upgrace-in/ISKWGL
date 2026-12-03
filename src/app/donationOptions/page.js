@@ -14,20 +14,20 @@ export default function DonatePage({}) {
     const [navOpen, setNavOpen] = useState(false)
     
     const donationOptions = [
-        // { 
-        //     id: 1, 
-        //     title: 'Utthana Ekadasi', 
-        //     subtitle: '21 Nov 2026', 
-        //     image: '/images/Ekadasi/utthana-ekadasi.jpeg',
-        //     pagelink: '/Ekadasi' 
-        // },
         { 
-            id: 2, 
-            title: 'Kartik Month Seva', 
-            image: '/donateForIMGs/Kartik_month/yashoda-krishna.webp' ,
-            subtitle: '26 Oct - 24 Nov 2026', 
-            pagelink: '/kartikMonth'
+            id: 1, 
+            title: 'Utpanna Ekadasi', 
+            subtitle: '04 Dec 2026', 
+            image: '/images/Ekadasi/utpanna-ekadasi.jpeg',
+            pagelink: '/Ekadasi' 
         },
+        // { 
+        //     id: 2, 
+        //     title: 'Kartik Month Seva', 
+        //     image: '/donateForIMGs/Kartik_month/yashoda-krishna.webp' ,
+        //     subtitle: '26 Oct - 24 Nov 2026', 
+        //     pagelink: '/kartikMonth'
+        // },
         {
             id: 4, 
             title: 'Nitya Seva', 
