@@ -125,6 +125,7 @@ export const POST = withApiLogging(async function (req) {
 
         const response1 = await fetch(url1, {
             method: 'POST',
+            headers: headers,
             body: formData
         })
         const data1 = await response1.json();
