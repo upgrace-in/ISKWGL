@@ -81,7 +81,7 @@ export const POST = withApiLogging(async function (req) {
         const paydata1 = {
             "aggregatorID": "100000000478571",
             "amount": amount.toString(),
-            "currencyCode": "356",
+            "currency": "356",
             "emailID": email,
             "merchantId": "100000000478572",
             "merchantRefNo": orderId,
@@ -89,7 +89,7 @@ export const POST = withApiLogging(async function (req) {
         }
 
         const msg = "addlParam1addlParam2aggregatorIDamountcurrencyCodecustomerEmailIDcustomerMobileNocustomerNamemerchantIdmerchantTxnNopayTypereturnURLtransactionTypetxnDate"
-        const msg1 = "aggregatorIDamountcurrencyCodeemailIDmerchantIdmerchantRefNorequestType"
+        const msg1 = "aggregatorIDamountcurrencyemailIDmerchantIdmerchantRefNorequestType"
 
         const stringvalue = orderId + "111" + "100000000478571" + amount.toString() + "356"+email+phone+name+"100000000478572" + paydata.merchantTxnNo + "0https://www.iskconwarangal.in/api/icici_return_urlSALE" + paydata.txnDate
         const stringvalue1 = "100000000478571" + amount.toString() + "356" + email + "100000000478572" + orderId + "UPIQR"
