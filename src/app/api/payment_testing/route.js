@@ -105,7 +105,9 @@ export const POST = withApiLogging(async function (req) {
         const url = "https://pgpay.icicibank.com/pg/api/v2/initiateSale"
         const url1 = "https://pgpay.icici.bank.in/pg/api/generateQR"
         const headers = {
-            'Content-Type': 'application/json'
+            'Content-Type': 'application/json',
+            'Origin' : 'https://www.iskconwarangal.in',
+            'Referer' : 'https://www.iskconwarangal.in/'
         }
 
         const response = await fetch(url, {
@@ -123,6 +125,7 @@ export const POST = withApiLogging(async function (req) {
 
         const response1 = await fetch(url1, {
             method: 'POST',
+            headers: headers,
             body: formData
         })
         const data1 = await response1.json();
